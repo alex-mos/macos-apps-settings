@@ -22,3 +22,52 @@ export PATH="$PATH:$HOME/scripts/"
 export PATH="/opt/homebrew/opt/openjdk/bin:$PATH"
 export PATH="/opt/homebrew/opt/postgresql@18/bin:$PATH"
 export PATH="/opt/homebrew/opt/openjdk/bin:$PATH"
+
+
+# ── Completion system ─────────────────────────────────────────────────────────
+autoload -Uz compinit && compinit
+
+# Меню под строкой с переключением по Tab
+zstyle ':completion:*' menu select
+# Цвета в меню (ls-colors)
+# zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
+zstyle ':completion:*' list-colors 'ma=0;7'
+# Группировать варианты по категориям
+zstyle ':completion:*' group-name ''
+zstyle ':completion:*:descriptions' format '%F{yellow}-- %d --%f'
+# При нажатии стрелки вправо принимать одно слово из автодополнения
+bindkey '^[[C' forward-word
+# Игнорировать регистр при дополнении
+zstyle ':completion:*' matcher-list 'm:{a-zA-ZабвгдеёжзийклмнопрстуфхцчшщъыьэюяАБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ}={A-Za-zАБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюя}' 'r:|=*' 'l:|=* r:|=*'
+# Игнорировать директории
+zstyle ':completion:*' ignored-patterns \
+  '.git' \
+  'node_modules' \
+  '.DS_Store' \
+  'Music' \
+  'Documents' \
+  'Desktop' \
+
+# ── History ───────────────────────────────────────────────────────────────────
+HISTFILE=~/.zsh_history
+HISTSIZE=10000
+SAVEHIST=10000
+setopt HIST_IGNORE_DUPS       # не дублировать одинаковые команды
+setopt HIST_IGNORE_SPACE      # не сохранять команды с пробелом в начале
+setopt SHARE_HISTORY          # синхронизировать историю между сессиями
+
+# ── zsh-autosuggestions ───────────────────────────────────────────────────────
+source $(brew --prefix)/share/zsh-autosuggestions/zsh-autosuggestions.zsh
+
+# ZSH_AUTOSUGGEST_STRATEGY=(history completion)   # сначала история, потом completion
+ZSH_AUTOSUGGEST_STRATEGY=(completion)   # сначала история, потом completion
+ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=#707070"    # цвет подсказки
+ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE=20              # не подсказывать для очень длинного ввода
+
+# Принять подсказку целиком: → или Ctrl+F
+bindkey '^ ' autosuggest-accept       # Ctrl+Space — принять
+bindkey '^F' forward-word             # Ctrl+F — принять одно слово
+
+# ── zsh-syntax-highlighting ───────────────────────────────────────────────────
+# (должен быть последним source в файле)
+source $(brew --prefix)/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh

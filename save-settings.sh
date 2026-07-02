@@ -38,6 +38,7 @@ cp -R ~/Library/Preferences/com.knollsoft.Rectangle.plist rectangle/library/pref
 
 ### zsh
 mkdir -p zsh
+cp ~/.zshenv zsh
 cp ~/.zprofile zsh
 cp ~/.zshrc zsh
 
