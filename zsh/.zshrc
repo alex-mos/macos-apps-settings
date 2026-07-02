@@ -57,10 +57,21 @@ setopt HIST_IGNORE_SPACE      # не сохранять команды с про
 setopt SHARE_HISTORY          # синхронизировать историю между сессиями
 
 # ── zsh-autosuggestions ───────────────────────────────────────────────────────
+# Стратегия: предлагать из истории только команду без аргументов
+_zsh_autosuggest_strategy_cmd_only() {
+    local prefix="$1"
+    local line
+    fc -lrn 1 | while IFS= read -r line; do
+        if [[ "$line" == "$prefix"* ]]; then
+            REPLY="${line%% *}"
+            return
+        fi
+    done
+}
+
 source $(brew --prefix)/share/zsh-autosuggestions/zsh-autosuggestions.zsh
 
-# ZSH_AUTOSUGGEST_STRATEGY=(history completion)   # сначала история, потом completion
-ZSH_AUTOSUGGEST_STRATEGY=(completion)   # сначала история, потом completion
+ZSH_AUTOSUGGEST_STRATEGY=(cmd_only)
 ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=#707070"    # цвет подсказки
 ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE=20              # не подсказывать для очень длинного ввода
 

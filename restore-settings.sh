@@ -29,8 +29,10 @@ cp ./rectangle/library/preferences/com.knollsoft.Rectangle.plist ~/Library/Prefe
 cp -R vlc/library/preferences/org.videolan.vlc ~/Library/Preferences/
 
 ### zsh
+cp ./zsh/.zshenv ~/
 cp ./zsh/.zprofile ~/
 cp ./zsh/.zshrc ~/
+source ~/.zenv
 source ~/.zprofile
 source ~/.zshrc
 
