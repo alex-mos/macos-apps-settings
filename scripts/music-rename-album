@@ -6,7 +6,7 @@
 set -euo pipefail
 
 dir="${1:?Usage: $0 <directory>}"
-dir="${dir%/}"
+dir="$(realpath "$dir")"
 name="$(basename "$dir")"
 
 [[ -d "$dir" ]] || { echo "Ошибка: $dir не является директорией" >&2; exit 1; }
@@ -41,11 +41,9 @@ year="${year:-$(ffprobe -v quiet -select_streams a:0 \
 }
 
 year="${year%%-*}"
-newname="$(dirname "$dir")/$year — $album"
+newname="$(dirname "$(realpath "$dir")")/$year — $album"
 
 if [[ "$dir" != "$newname" ]]; then
     mv "$dir" "$newname"
     echo "Директория переименована: $name -> $year — $album"
-else
-    echo "Директория уже названа правильно"
 fi

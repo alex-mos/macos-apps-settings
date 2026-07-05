@@ -1,15 +1,21 @@
 #!/usr/bin/env bash
+
 # Применить скрипты
-# music-cleanup-tags → music-rename-tracks → music-rename-album → music-clean-dir
+# music-cleanup-tags → music-rename-tracks → music-clean-dir → music-rename-album
 # ко всем директориям внутри указанной
+
 set -euo pipefail
 
 root="${1:?Usage: $0 <directory>}"
 
 [[ -d "$root" ]] || { echo "Ошибка: $root не является директорией" >&2; exit 1; }
 
+run() {
+    "$@" || echo "  $1: ошибка"
+}
+
 process_dir() {
-    local d="$1"
+    local d="${1%/}"
     local skip_album="${2:-}"
     local name
     name="$(basename "$d")"
@@ -18,24 +24,26 @@ process_dir() {
         echo "  пропускаю — сингл/неизданное"
         return
     fi
-    music-cleanup-tags "$d"   || echo "  music-cleanup-tags: ошибка"
-    music-rename-tracks "$d"  || echo "  music-rename-tracks: ошибка"
+    run music-cleanup-tags "$d"
+    run music-rename-tracks "$d"
+    run music-clean-dir "$d"
     if [[ -z "$skip_album" ]]; then
-        music-rename-album "$d" || echo "  music-rename-album: ошибка"
+        run music-rename-album "$d"
     fi
-    music-clean-dir "$root"   || echo "  music-clean-dir: ошибка"
 }
 
-# Если в корневой директории есть аудиофайлы — обработать её саму
 shopt -s nullglob
 audio_files=("$root"/*.{flac,mp3,m4a,wav})
 shopt -u nullglob
 
-(( ${#audio_files[@]} )) && process_dir "$root" skip_album
+if (( ${#audio_files[@]} )); then
+    process_dir "$root"
+fi
 
-# Обработать поддиректории
 for d in "$root"/*/; do
-    [[ -d "$d" ]] && process_dir "$d"
+    if [[ -d "$d" ]]; then
+        process_dir "$d"
+    fi
 done
 
 echo "Готово"

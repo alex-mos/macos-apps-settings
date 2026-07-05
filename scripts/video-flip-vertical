@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+
+# Отразить видео по горизонтали и перекодировать в H.265
+
+set -euo pipefail
+
+input="${1:?Usage: $0 <video_file>}"
+output="${input%.*}-flipped.mp4"
+
+ffmpeg -i "$input" \
+    -vf vflip \
+    -c:v libx265 -crf 24 -preset slow \
+    -c:a copy \
+    -y "$output"
+
+echo "Сохранено: $output"

@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Синхронизировать ~/video/youtube-watch на внешний диск
+set -euo pipefail
+
+src="$HOME/video/youtube-watch/"
+dst="/Volumes/Transcend/youtube-watch/"
+
+[[ -d "$src" ]] || { echo "Ошибка: $src не найдена" >&2; exit 1; }
+[[ -d "/Volumes/Transcend" ]] || { echo "Ошибка: диск не подключён" >&2; exit 1; }
+mkdir -p "$dst"
+
+rsync -rlt --delete \
+    --info=name1 \
+    --exclude='._*' \
+    --exclude='.DS_Store' \
+    --exclude='.stfolder' \
+    --exclude='.stignore' \
+    "$src" "$dst" | grep -v '^\.\/$'

@@ -15,4 +15,4 @@ while IFS= read -r -d '' f; do
     (( ++deleted ))
 done < <(find "$root" -type f \( -name 'download_more_albums.html' -o -name '.sync-conflict*' \) -print0)
 
-(( deleted == 0 )) && echo "Нет файлов для удаления" || echo "Удалено файлов: $deleted"
+(( deleted > 0 )) && echo "Удалено файлов: $deleted" || true
