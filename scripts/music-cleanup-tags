@@ -1,10 +1,16 @@
 #!/usr/bin/env bash
+
 # Очистить теги title и album от мусорных подстрок
+# и удалить нежелательные теги
+# (рекурсивно по всем поддиректориям)
+
+# brew install atomicparsley
+
 set -euo pipefail
 
 dir="${1:-.}"
 
-# Строки для удаления из тегов
+# Строки для удаления из значений тегов
 patterns=(
     " (2015 Remastered Version)"
     " (Deluxe Edition)"
@@ -12,6 +18,59 @@ patterns=(
     " (2021 Remaster)"
     " (feat. Оскар Чунтонов)"
 )
+
+drop_tags=(
+    "Album Artist"
+    "Album Id"
+    "Artist Id"
+    "Catalog Id"
+    "Comment"
+    "Compilation"
+    "Composer"
+    "Composer Id"
+    "Copyright"
+    "Country Code"
+    "Disc Number"
+    "Encoder Settings"
+    "Gapless Playback"
+    "Genre"
+    "Genre Id"
+    "Media Type"
+    "Rating/Advisory"
+    "Sort Album"
+    "Sort Artist"
+    "Sort Composer"
+    "Sort Name"
+    "Xid"
+)
+
+get_m4a_atom() {
+    case "$1" in
+        "Album Artist")     echo "aART" ;;
+        "Album Id")         echo "plID" ;;
+        "Artist Id")        echo "atID" ;;
+        "Catalog Id")       echo "cnID" ;;
+        "Comment")          echo "©cmt" ;;
+        "Compilation")      echo "cpil" ;;
+        "Composer")         echo "©wrt" ;;
+        "Composer Id")      echo "cmID" ;;
+        "Copyright")        echo "cprt" ;;
+        "Country Code")     echo "sfID" ;;
+        "Disc Number")      echo "disk" ;;
+        "Encoder Settings") echo "©too" ;;
+        "Gapless Playback") echo "pgap" ;;
+        "Genre")            echo "©gen" ;;
+        "Genre Id")         echo "geID" ;;
+        "Media Type")       echo "stik" ;;
+        "Rating/Advisory")  echo "rtng" ;;
+        "Sort Album")       echo "soal" ;;
+        "Sort Artist")      echo "soar" ;;
+        "Sort Composer")    echo "soco" ;;
+        "Sort Name")        echo "sonm" ;;
+        "Xid")              echo "xid " ;;
+        *)                  echo "" ;;
+    esac
+}
 
 strip_patterns() {
     local value="$1"
@@ -21,11 +80,49 @@ strip_patterns() {
     echo "$value"
 }
 
-shopt -s nullglob
-files=("$dir"/*.{flac,mp3,m4a,wav})
-shopt -u nullglob
+drop_tags_m4a() {
+    local f="$1"
+    local ap_args=()
+    local atom value
+    for tag in "${drop_tags[@]}"; do
+        atom="$(get_m4a_atom "$tag")"
+        if [[ -n "$atom" ]]; then
+            value=$(AtomicParsley "$f" -t 2>/dev/null | grep "Atom \"$atom\"" || true)
+            if [[ -n "$value" ]]; then
+                ap_args+=(--manualAtomRemove "moov.udta.meta.ilst.$atom")
+                echo "удалён тег: $tag"
+            fi
+        else
+            value=$(ffprobe -v quiet -show_entries format_tags \
+                -of default=noprint_wrappers=1 "$f" 2>/dev/null \
+                | grep -i "^TAG:$tag=" || true)
+            if [[ -n "$value" ]]; then
+                ap_args+=(--manualAtomRemove "moov.udta.meta.ilst.----:[com.apple.iTunes:$tag]")
+                echo "удалён тег: $tag"
+            fi
+        fi
+    done
+    if (( ${#ap_args[@]} )); then
+        AtomicParsley "$f" "${ap_args[@]}" --overWrite &>/dev/null || true
+    fi
+}
 
-for f in "${files[@]}"; do
+drop_tags_ffmpeg() {
+    local f="$1"
+    local drop_args=()
+    for tag in "${drop_tags[@]}"; do
+        drop_args+=(-metadata "$tag=")
+    done
+    echo "${drop_args[@]}"
+}
+
+process_file() {
+    local f="$1"
+    echo "$(basename "$f")"
+    local ext="${f##*.}"
+
+    local title album new_title new_album tmp
+
     title=$(ffprobe -v quiet -select_streams a:0 \
         -show_entries format_tags=title \
         -of default=noprint_wrappers=1:nokey=1 "$f" 2>/dev/null)
@@ -36,16 +133,41 @@ for f in "${files[@]}"; do
     new_title=$(strip_patterns "$title")
     new_album=$(strip_patterns "$album")
 
-    if [[ "$title" == "$new_title" && "$album" == "$new_album" ]]; then
-        continue
+    tmp="${f}.tmp.${ext}"
+
+    if [[ "$ext" == "m4a" ]]; then
+        drop_tags_m4a "$f"
+        if [[ "$title" != "$new_title" || "$album" != "$new_album" ]]; then
+            ffmpeg -i "$f" -c copy \
+                -metadata title="$new_title" \
+                -metadata album="$new_album" \
+                -y "$tmp" &>/dev/null
+            mv "$tmp" "$f"
+        fi
+    else
+        local drop_args=()
+        read -ra drop_args <<< "$(drop_tags_ffmpeg "$f")"
+        if [[ "$title" != "$new_title" || "$album" != "$new_album" || ${#drop_args[@]} -gt 0 ]]; then
+            ffmpeg -i "$f" -c copy \
+                -metadata title="$new_title" \
+                -metadata album="$new_album" \
+                "${drop_args[@]}" \
+                -y "$tmp" &>/dev/null
+            mv "$tmp" "$f"
+        fi
     fi
 
-    ffmpeg -i "$f" -c copy \
-        -metadata title="$new_title" \
-        -metadata album="$new_album" \
-        -y "${f}.tmp.${f##*.}" &>/dev/null
-    mv "${f}.tmp.${f##*.}" "$f"
+    [[ "$title" != "$new_title" ]] && echo "title очищен: $title -> $new_title"
+    [[ "$album" != "$new_album" ]] && echo "album очищен: $album -> $new_album"
 
-    [[ "$title" != "$new_title" ]] && echo "Тэг title очищен: $title -> $new_title"
-    [[ "$album" != "$new_album" ]] && echo "Тэг album очищен: $album -> $new_album"
-done
+    return 0
+}
+
+while IFS= read -r -d '' f; do
+    process_file "$f"
+done < <(find "$dir" -type f \( \
+        -iname '*.flac' -o \
+        -iname '*.mp3'  -o \
+        -iname '*.m4a'  -o \
+        -iname '*.wav' \
+    \) -print0)

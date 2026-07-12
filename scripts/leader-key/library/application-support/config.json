@@ -1,0 +1,185 @@
+{
+  "actions" : [
+    {
+      "actions" : [
+        {
+          "key" : "o",
+          "type" : "application",
+          "value" : "/System/Applications/Books.app"
+        },
+        {
+          "key" : "r",
+          "type" : "application",
+          "value" : "/Applications/Brave Browser.app"
+        }
+      ],
+      "key" : "b",
+      "type" : "group"
+    },
+    {
+      "actions" : [
+        {
+          "actions" : [
+            {
+              "key" : "a",
+              "type" : "command",
+              "value" : "source ~/.zprofile && ~/scripts/diary"
+            },
+            {
+              "key" : "c",
+              "type" : "application",
+              "value" : "/System/Applications/Dictionary.app"
+            }
+          ],
+          "key" : "i",
+          "type" : "group"
+        }
+      ],
+      "key" : "d",
+      "type" : "group"
+    },
+    {
+      "key" : "f",
+      "type" : "application",
+      "value" : "/System/Library/CoreServices/Finder.app"
+    },
+    {
+      "key" : "g",
+      "type" : "application",
+      "value" : "/Applications/Ghostty.app"
+    },
+    {
+      "key" : "i",
+      "type" : "application",
+      "value" : "/Applications/iTerm.app"
+    },
+    {
+      "key" : "k",
+      "type" : "url",
+      "value" : "https://keep.google.com"
+    },
+    {
+      "actions" : [
+        {
+          "key" : "n",
+          "type" : "application",
+          "value" : "/Applications/Little Navmap.app"
+        }
+      ],
+      "key" : "l",
+      "type" : "group"
+    },
+    {
+      "actions" : [
+        {
+          "key" : "a",
+          "type" : "application",
+          "value" : "/System/Applications/Mail.app"
+        },
+        {
+          "key" : "u",
+          "type" : "application",
+          "value" : "/System/Applications/Music.app"
+        }
+      ],
+      "key" : "m",
+      "type" : "group"
+    },
+    {
+      "actions" : [
+        {
+          "key" : "n",
+          "type" : "application",
+          "value" : "/Applications/NetNewsWire.app"
+        },
+        {
+          "key" : "u",
+          "type" : "application",
+          "value" : "/Applications/Numi.app"
+        }
+      ],
+      "key" : "n",
+      "type" : "group"
+    },
+    {
+      "key" : "o",
+      "type" : "application",
+      "value" : "/Applications/Obsidian.app"
+    },
+    {
+      "actions" : [
+        {
+          "key" : "m",
+          "type" : "application",
+          "value" : "/Applications/Sublime Merge.app"
+        },
+        {
+          "key" : "t",
+          "type" : "application",
+          "value" : "/Applications/Sublime Text.app"
+        }
+      ],
+      "key" : "s",
+      "type" : "group"
+    },
+    {
+      "actions" : [
+        {
+          "key" : "e",
+          "type" : "application",
+          "value" : "/Applications/Telegram.app"
+        },
+        {
+          "key" : "h",
+          "type" : "application",
+          "value" : "/Applications/Things3.app"
+        },
+        {
+          "key" : "r",
+          "type" : "application",
+          "value" : "/Applications/Transmission.app"
+        }
+      ],
+      "key" : "t",
+      "type" : "group"
+    },
+    {
+      "actions" : [
+        {
+          "key" : "e",
+          "type" : "application",
+          "value" : "/Applications/WebStorm.app"
+        },
+        {
+          "key" : "r",
+          "type" : "url",
+          "value" : "https://deepl.com/write"
+        }
+      ],
+      "key" : "w",
+      "type" : "group"
+    },
+    {
+      "key" : "r",
+      "type" : "application",
+      "value" : "/Applications/reMarkable.app"
+    },
+    {
+      "actions" : [
+        {
+          "key" : "a",
+          "type" : "application",
+          "value" : "/System/Applications/Calendar.app"
+        },
+        {
+          "key" : "h",
+          "type" : "url",
+          "value" : "https://chatgpt.com"
+        }
+      ],
+      "key" : "c",
+      "type" : "group"
+    }
+  ],
+  "type" : "group"
+}

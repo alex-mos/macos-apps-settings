@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+
+set -e
+
+input="${1:-demo-app.mp4}"
+output="${input%.mp4}.gif"
+
+palette="/tmp/palette.png"
+
+ffmpeg -i "$input" \
+  -vf "fps=15,scale=1200:-1:flags=lanczos,palettegen" \
+  "$palette"
+
+ffmpeg -i "$input" -i "$palette" \
+  -lavfi "fps=15,scale=1200:-1:flags=lanczos[x];[x][1:v]paletteuse" \
+  "$output"
+
+rm "$palette"
+
+echo "Created: $output"

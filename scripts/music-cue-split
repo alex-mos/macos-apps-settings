@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+
+# Разбить аудиофайл по CUE-файлу в FLAC
+
+set -euo pipefail
+
+cue="${1:?Usage: $0 <file.cue> <audio_file>}"
+input="${2:?Usage: $0 <file.cue> <audio_file>}"
+
+declare -a tracks titles times
+current_track="" current_title=""
+
+to_timestamp() {
+    local mm="$1" ss="$2" ff="$3"
+    echo "scale=6; $mm * 60 + $ss + $ff / 75" | bc \
+        | awk '{printf "%02d:%02d:%09.6f", int($1/3600), int($1%3600/60), $1%60}' \
+        | tr ',' '.'
+}
+
+while IFS= read -r line; do
+    line="${line//$'\r'/}"
+    line="${line#"${line%%[![:space:]]*}"}"
+    if [[ "$line" =~ ^TRACK\ ([0-9]+)\ AUDIO ]]; then
+        current_track="${BASH_REMATCH[1]}"
+    elif [[ -n "$current_track" && "$line" =~ ^TITLE\ \"(.+)\" ]]; then
+        current_title="${BASH_REMATCH[1]}"
+    elif [[ "$line" =~ ^INDEX\ 01\ ([0-9]+):([0-9]+):([0-9]+) ]]; then
+        tracks+=("$current_track")
+        titles+=("$current_title")
+        times+=("$(to_timestamp "${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}" "${BASH_REMATCH[3]}")")
+        current_track="" current_title=""
+    fi
+done < "$cue"
+
+total="${#titles[@]}"
+
+for i in "${!titles[@]}"; do
+    outfile="$(printf '%02d' "$((10#${tracks[$i]}))"). ${titles[$i]}.flac"
+    start="${times[$i]}"
+    if (( i + 1 < total )); then
+        ffmpeg -i "$input" -ss "$start" -to "${times[$((i+1))]}" \
+            -c:a flac -y "$outfile" &>/dev/null
+    else
+        ffmpeg -i "$input" -ss "$start" \
+            -c:a flac -y "$outfile" &>/dev/null
+    fi
+    echo "Создан: $outfile"
+done
