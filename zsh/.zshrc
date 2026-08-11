@@ -1,3 +1,6 @@
+# clear last login message
+clear
+
 # prompt colors
 autoload -U colors && colors
 PS1="%F{2}%m: %F{6}%~%F{7}: "
@@ -20,8 +23,8 @@ export PATH="$PATH:$HOME/scripts/"
 
 # java
 export PATH="/opt/homebrew/opt/openjdk/bin:$PATH"
+# postgresql
 export PATH="/opt/homebrew/opt/postgresql@18/bin:$PATH"
-export PATH="/opt/homebrew/opt/openjdk/bin:$PATH"
 
 
 # ── Completion system ─────────────────────────────────────────────────────────
@@ -46,7 +49,7 @@ zstyle ':completion:*' ignored-patterns \
   '.DS_Store' \
   'Music' \
   'Documents' \
-  'Desktop' \
+  'Desktop'
 
 # ── History ───────────────────────────────────────────────────────────────────
 HISTFILE=~/.zsh_history
@@ -61,7 +64,7 @@ setopt SHARE_HISTORY          # синхронизировать историю 
 _zsh_autosuggest_strategy_cmd_only() {
     local prefix="$1"
     local line
-    fc -lrn 1 | while IFS= read -r line; do
+    fc -lrn -300 | while IFS= read -r line; do
         if [[ "$line" == "$prefix"* ]]; then
             REPLY="${line%% *}"
             return
@@ -69,7 +72,7 @@ _zsh_autosuggest_strategy_cmd_only() {
     done
 }
 
-source $(brew --prefix)/share/zsh-autosuggestions/zsh-autosuggestions.zsh
+source "$HOMEBREW_PREFIX/share/zsh-autosuggestions/zsh-autosuggestions.zsh"
 
 ZSH_AUTOSUGGEST_STRATEGY=(cmd_only)
 ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=#707070"    # цвет подсказки
@@ -81,4 +84,4 @@ bindkey '^F' forward-word             # Ctrl+F — принять одно сл�
 
 # ── zsh-syntax-highlighting ───────────────────────────────────────────────────
 # (должен быть последним source в файле)
-source $(brew --prefix)/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+source "$HOMEBREW_PREFIX/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"

@@ -17,11 +17,6 @@
       "type" : "group"
     },
     {
-      "key" : "c",
-      "type" : "application",
-      "value" : "/System/Applications/Calendar.app"
-    },
-    {
       "actions" : [
         {
           "actions" : [
@@ -165,19 +160,24 @@
       "type" : "group"
     },
     {
+      "key" : "r",
+      "type" : "application",
+      "value" : "/Applications/reMarkable.app"
+    },
+    {
       "actions" : [
         {
-          "key" : "h",
+          "key" : "a",
           "type" : "application",
-          "value" : "/Applications/PhpStorm.app"
+          "value" : "/System/Applications/Calendar.app"
         },
         {
-          "key" : "e",
-          "type" : "application",
-          "value" : "/Applications/Petrichor.app"
+          "key" : "h",
+          "type" : "url",
+          "value" : "https://chatgpt.com"
         }
       ],
-      "key" : "p",
+      "key" : "c",
       "type" : "group"
     },
     {
@@ -185,10 +185,10 @@
         {
           "key" : "e",
           "type" : "application",
-          "value" : "/Applications/reMarkable.app"
+          "value" : "/Applications/Petrichor.app"
         }
       ],
-      "key" : "r",
+      "key" : "p",
       "type" : "group"
     }
   ],
