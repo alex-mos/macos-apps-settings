@@ -32,7 +32,7 @@ cp -R vlc/library/preferences/org.videolan.vlc ~/Library/Preferences/
 cp ./zsh/.zshenv ~/
 cp ./zsh/.zprofile ~/
 cp ./zsh/.zshrc ~/
-source ~/.zenv
+source ~/.zshenv
 source ~/.zprofile
 source ~/.zshrc
 
