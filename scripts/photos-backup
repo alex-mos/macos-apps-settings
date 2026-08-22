@@ -1,0 +1,22 @@
+#!/bin/sh
+
+# Установить пути
+UPLOAD_LOCATION="$HOME/immich-app"
+BACKUP_PATH="/Volumes/Transcend/immich-backup"
+
+# Создать директорию
+mkdir -p "$BACKUP_PATH"
+mkdir -p "$UPLOAD_LOCATION"/database-backup
+
+# Инициализировать Borg
+borg init --encryption=none "$BACKUP_PATH/backup"
+
+# Создать бекап базы данных
+docker exec -t immich_postgres pg_dumpall --clean --if-exists --username=postgres > "$UPLOAD_LOCATION/database-backup/immich-database.sql"
+
+# Создать бекап файлов
+borg create "$BACKUP_PATH/backup::{now}" "$UPLOAD_LOCATION" --exclude "$UPLOAD_LOCATION/photos/thumbs/" --exclude "$UPLOAD_LOCATION/photos/encoded-video/"
+
+borg prune --keep-weekly=4 --keep-monthly=3 "$BACKUP_PATH/backup"
+
+borg compact "$BACKUP_PATH/backup"
