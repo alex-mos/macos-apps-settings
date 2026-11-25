@@ -6,6 +6,7 @@
 		"donut",
 		"eslint",
 		"directus",
+		"liveness",
 	],
 	"git_binary": "system",
 	"font_face": "JetBrains Mono",

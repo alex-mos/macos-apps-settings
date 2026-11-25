@@ -31,8 +31,5 @@
   "NSGlobalDomain": {
     "Minimize": "@~^$m",
     "Minimise": "@~^$m"
-  },
-  "com.foobar2000.mac": {
-    "Add Files...": "@o"
   }
 }
